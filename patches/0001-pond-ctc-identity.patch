@@ -200,7 +200,7 @@ index 045fe52..6f87740 100644
      fn ieee_mode_ignores_ctc_parameters() {
          let config = PonConfig::parse(
 diff --git a/airoha-pon-daemons/src/src/oam/ctc.rs b/airoha-pon-daemons/src/src/oam/ctc.rs
-index 58cf5d0..08dd392 100644
+index 58cf5d0..63b86f7 100644
 --- a/airoha-pon-daemons/src/src/oam/ctc.rs
 +++ b/airoha-pon-daemons/src/src/oam/ctc.rs
 @@ -1,11 +1,20 @@
@@ -670,7 +670,7 @@ index 58cf5d0..08dd392 100644
              LEAF_ONU_CAPABILITIES_1 if object.is_none() => {
                  let mut value = vec![0; 26];
                  value[0] = 0x01;
-@@ -486,53 +787,169 @@ impl CtcSession {
+@@ -486,53 +787,171 @@ impl CtcSession {
                  value[24] = 8;
                  Ok(value)
              }
@@ -704,8 +704,8 @@ index 58cf5d0..08dd392 100644
 -            LEAF_ONU_CAPABILITIES_3 if object.is_none() => Ok(vec![0, 0, 1]),
 +            LEAF_ONU_CAPABILITIES_3 if object.is_none() => Ok(vec![0x01, 0x02, 0x01]),
 +            0x0046 if object.is_none() => Ok(vec![
-+                0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00,
-+                0x00, 0x10, 0x00, 0x00, 0x00, 0x11,
++                0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00,
++                0x00, 0x10, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03,
 +            ]),
              LEAF_VLAN => {
                  let object = object.ok_or(BAD_PARAMETERS)?;
@@ -764,10 +764,12 @@ index 58cf5d0..08dd392 100644
 +        match (branch, leaf) {
 +            (
 +                EXTENDED_ATTRIBUTE,
-+                0x0014 | 0x0017 | 0x0042 | 0x0043 | 0x0045 | 0x0081 | 0x00a4 | 0x00b1,
++                0x0012 | 0x0014 | 0x0017 | 0x0042 | 0x0043 | 0x0045 | 0x0081 | 0x00a4 | 0x00b1,
 +            )
 +            | (EXTENDED_ACTION, 0x0048)
 +            | (STANDARD_ATTRIBUTE, 0x013a)
++            | (STANDARD_ACTION, 0x0005)
++            | (STANDARD_ACTION, 0x000c)
 +            | (HUAWEI_BRANCH, _) => SET_OK,
 +            _ => {
 +                self.unsupported_requests += 1;
@@ -872,7 +874,7 @@ index 58cf5d0..08dd392 100644
      }
  }
  
-@@ -605,10 +1022,6 @@ fn format_variable_event(
+@@ -605,10 +1024,6 @@ fn format_variable_event(
      result: u8,
      value: Option<&[u8]>,
  ) -> String {
@@ -883,7 +885,7 @@ index 58cf5d0..08dd392 100644
      let object = object
          .map(|object| {
              format!(
-@@ -660,6 +1073,210 @@ fn vlan_ids(configuration: &VlanConfiguration) -> Vec<u16> {
+@@ -660,6 +1075,210 @@ fn vlan_ids(configuration: &VlanConfiguration) -> Vec<u16> {
  mod tests {
      use super::*;
  
@@ -1094,7 +1096,7 @@ index 58cf5d0..08dd392 100644
      #[test]
      fn vlan_set_records_object_leaf_result_and_value() {
          let mut session = CtcSession::new();
-@@ -706,4 +1323,40 @@ mod tests {
+@@ -706,4 +1325,40 @@ mod tests {
          );
          assert_eq!(session.unsupported_requests, 1);
      }
